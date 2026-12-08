@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ControladorBecas.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ISO2-2026-GrupoB04-Testing-P2</a> &gt; <a href="index.source.html" class="el_package">es.uclm.esi.iso2.becas.ui</a> &gt; <span class="el_source">ControladorBecas.java</span></div><h1>ControladorBecas.java</h1><pre class="source lang-java linenums">package es.uclm.esi.iso2.becas.ui;
+
+import java.math.BigDecimal;
+
+import es.uclm.esi.iso2.becas.dominio.Estudiante;
+import es.uclm.esi.iso2.becas.dominio.EvaluadorBecas;
+import es.uclm.esi.iso2.becas.dominio.TipoBeca;
+import es.uclm.esi.iso2.becas.excepciones.EstudianteInvalidoException;
+
+/**
+ * Une la interfaz de usuario con la lógica de dominio: pide los datos,
+ * construye el {@link Estudiante}, lo evalúa y muestra el resultado.
+ */
+public class ControladorBecas {
+
+    private final LectorConsola lector;
+    private final PantallaConsola pantalla;
+    private final EvaluadorBecas evaluador;
+
+<span class="fc" id="L20">    public ControladorBecas(LectorConsola lector, PantallaConsola pantalla, EvaluadorBecas evaluador) {</span>
+<span class="fc" id="L21">        this.lector = lector;</span>
+<span class="fc" id="L22">        this.pantalla = pantalla;</span>
+<span class="fc" id="L23">        this.evaluador = evaluador;</span>
+<span class="fc" id="L24">    }</span>
+
+    /** Bucle principal: evalúa estudiantes hasta que el usuario decide salir. */
+    public void ejecutar() {
+<span class="fc" id="L28">        pantalla.mostrarBienvenida();</span>
+        try {
+            do {
+<span class="fc" id="L31">                evaluarUnEstudiante();</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">            } while (lector.leerSiNo(&quot;¿Evaluar otro estudiante? (s/n): &quot;));</span>
+<span class="fc" id="L33">        } catch (FinDeEntradaException e) {</span>
+            // El usuario ha cerrado la entrada: se termina sin error.
+<span class="fc" id="L35">        }</span>
+<span class="fc" id="L36">        pantalla.mostrarDespedida();</span>
+<span class="fc" id="L37">    }</span>
+
+    /** Pide los datos de un estudiante y muestra la beca que le corresponde. */
+    void evaluarUnEstudiante() {
+        try {
+<span class="fc" id="L42">            Estudiante estudiante = leerEstudiante();</span>
+<span class="fc" id="L43">            TipoBeca beca = evaluador.evaluar(estudiante);</span>
+<span class="fc" id="L44">            pantalla.mostrarResultado(beca);</span>
+<span class="fc" id="L45">        } catch (EstudianteInvalidoException e) {</span>
+<span class="fc" id="L46">            pantalla.mostrarError(e.getMessage());</span>
+<span class="fc" id="L47">        }</span>
+<span class="fc" id="L48">    }</span>
+
+    private Estudiante leerEstudiante() {
+<span class="fc" id="L51">        double nota = lector.leerDecimal(&quot;Nota media (0-10): &quot;);</span>
+<span class="fc" id="L52">        BigDecimal renta = lector.leerImporte(&quot;Renta familiar (EUR): &quot;);</span>
+<span class="fc" id="L53">        double distancia = lector.leerDecimal(&quot;Distancia al campus (km): &quot;);</span>
+<span class="fc" id="L54">        int discapacidad = lector.leerEntero(&quot;Grado de discapacidad (%): &quot;);</span>
+<span class="fc" id="L55">        int hermanos = lector.leerEntero(&quot;Número de hermanos: &quot;);</span>
+<span class="fc" id="L56">        return new Estudiante(nota, renta, distancia, discapacidad, hermanos);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EvaluadorBecasEstandar.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ISO2-2026-GrupoB04-Testing-P2</a> &gt; <a href="index.source.html" class="el_package">es.uclm.esi.iso2.becas.dominio</a> &gt; <span class="el_source">EvaluadorBecasEstandar.java</span></div><h1>EvaluadorBecasEstandar.java</h1><pre class="source lang-java linenums">package es.uclm.esi.iso2.becas.dominio;
+
+import java.math.BigDecimal;
+
+/**
+ * Implementación de las reglas de concesión de becas del enunciado.
+ *
+ * &lt;p&gt;&lt;b&gt;Reglas&lt;/b&gt; (nota y distancia como {@code double}, renta en EUR):&lt;/p&gt;
+ * &lt;ul&gt;
+ *   &lt;li&gt;&lt;b&gt;Excelencia:&lt;/b&gt; nota &amp;gt;= 8,5 y renta &amp;lt; 30.000&lt;/li&gt;
+ *   &lt;li&gt;&lt;b&gt;Residencia:&lt;/b&gt; 6,5 &amp;lt;= nota &amp;lt; 8,5, renta &amp;lt; 20.000 y distancia &amp;gt; 50 km&lt;/li&gt;
+ *   &lt;li&gt;&lt;b&gt;Inclusión:&lt;/b&gt; discapacidad &amp;gt;= 33 % y nota &amp;gt;= 5,0&lt;/li&gt;
+ *   &lt;li&gt;&lt;b&gt;Familia Numerosa:&lt;/b&gt; nota &amp;gt;= 5,0, renta &amp;lt; 15.000 y hermanos &amp;gt;= 3&lt;/li&gt;
+ * &lt;/ul&gt;
+ *
+ * &lt;p&gt;&lt;b&gt;Resolución de ambigüedades:&lt;/b&gt; si el estudiante cumple varias becas se
+ * concede una sola, con la prioridad
+ * Excelencia &amp;gt; Residencia &amp;gt; Inclusión &amp;gt; Familia Numerosa.
+ * Si no cumple ninguna se devuelve {@link TipoBeca#SIN_BECA}.&lt;/p&gt;
+ */
+<span class="fc" id="L21">public class EvaluadorBecasEstandar implements EvaluadorBecas {</span>
+
+    // Umbrales de nota media
+    static final double NOTA_EXCELENCIA = 8.5;
+    static final double NOTA_MIN_RESIDENCIA = 6.5;
+    static final double NOTA_APROBADO = 5.0;
+
+    // Umbrales de renta familiar (EUR, comparación estricta &quot;&lt;&quot;)
+<span class="fc" id="L29">    static final BigDecimal RENTA_MAX_EXCELENCIA = new BigDecimal(&quot;30000&quot;);</span>
+<span class="fc" id="L30">    static final BigDecimal RENTA_MAX_RESIDENCIA = new BigDecimal(&quot;20000&quot;);</span>
+<span class="fc" id="L31">    static final BigDecimal RENTA_MAX_FAMILIA_NUMEROSA = new BigDecimal(&quot;15000&quot;);</span>
+
+    // Otros umbrales
+    static final double DISTANCIA_MIN_RESIDENCIA_KM = 50.0;
+    static final int DISCAPACIDAD_MIN_INCLUSION = 33;
+    static final int HERMANOS_MIN_FAMILIA_NUMEROSA = 3;
+
+    @Override
+    public TipoBeca evaluar(Estudiante estudiante) {
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        if (estudiante == null) {</span>
+<span class="fc" id="L41">            throw new IllegalArgumentException(&quot;El estudiante no puede ser nulo&quot;);</span>
+        }
+
+<span class="fc" id="L44">        double nota = estudiante.getNotaMedia();</span>
+<span class="fc" id="L45">        BigDecimal renta = estudiante.getRentaFamiliar();</span>
+<span class="fc" id="L46">        double distancia = estudiante.getDistanciaKm();</span>
+<span class="fc" id="L47">        int discapacidad = estudiante.getGradoDiscapacidad();</span>
+<span class="fc" id="L48">        int hermanos = estudiante.getNumHermanos();</span>
+
+        // 1) Beca de Excelencia
+<span class="fc bfc" id="L51" title="All 4 branches covered.">        if (nota &gt;= NOTA_EXCELENCIA &amp;&amp; renta.compareTo(RENTA_MAX_EXCELENCIA) &lt; 0) {</span>
+<span class="fc" id="L52">            return TipoBeca.EXCELENCIA;</span>
+        }
+
+        // 2) Beca de Residencia
+<span class="fc bfc" id="L56" title="All 4 branches covered.">        if (nota &gt;= NOTA_MIN_RESIDENCIA &amp;&amp; nota &lt; NOTA_EXCELENCIA</span>
+<span class="fc bfc" id="L57" title="All 4 branches covered.">                &amp;&amp; renta.compareTo(RENTA_MAX_RESIDENCIA) &lt; 0</span>
+                &amp;&amp; distancia &gt; DISTANCIA_MIN_RESIDENCIA_KM) {
+<span class="fc" id="L59">            return TipoBeca.RESIDENCIA;</span>
+        }
+
+        // 3) Beca de Inclusión
+<span class="fc bfc" id="L63" title="All 4 branches covered.">        if (discapacidad &gt;= DISCAPACIDAD_MIN_INCLUSION &amp;&amp; nota &gt;= NOTA_APROBADO) {</span>
+<span class="fc" id="L64">            return TipoBeca.INCLUSION;</span>
+        }
+
+        // 4) Beca de Familia Numerosa
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        if (nota &gt;= NOTA_APROBADO</span>
+<span class="fc bfc" id="L69" title="All 4 branches covered.">                &amp;&amp; renta.compareTo(RENTA_MAX_FAMILIA_NUMEROSA) &lt; 0</span>
+                &amp;&amp; hermanos &gt;= HERMANOS_MIN_FAMILIA_NUMEROSA) {
+<span class="fc" id="L71">            return TipoBeca.FAMILIA_NUMEROSA;</span>
+        }
+
+        // 5) No cumple ninguna
+<span class="fc" id="L75">        return TipoBeca.SIN_BECA;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

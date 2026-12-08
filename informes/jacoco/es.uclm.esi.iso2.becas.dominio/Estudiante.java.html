@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Estudiante.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ISO2-2026-GrupoB04-Testing-P2</a> &gt; <a href="index.source.html" class="el_package">es.uclm.esi.iso2.becas.dominio</a> &gt; <span class="el_source">Estudiante.java</span></div><h1>Estudiante.java</h1><pre class="source lang-java linenums">package es.uclm.esi.iso2.becas.dominio;
+
+import java.math.BigDecimal;
+import java.util.Objects;
+
+import es.uclm.esi.iso2.becas.excepciones.DatoNegativoException;
+import es.uclm.esi.iso2.becas.excepciones.DiscapacidadInvalidaException;
+import es.uclm.esi.iso2.becas.excepciones.EstudianteInvalidoException;
+import es.uclm.esi.iso2.becas.excepciones.NotaInvalidaException;
+
+/**
+ * Datos de un estudiante universitario necesarios para evaluar las becas.
+ *
+ * &lt;p&gt;Clase inmutable: todos los datos se validan en el constructor, de modo que
+ * cualquier instancia de {@code Estudiante} es siempre consistente.&lt;/p&gt;
+ *
+ * &lt;ul&gt;
+ *   &lt;li&gt;Nota media: [0,0 ; 10,0]&lt;/li&gt;
+ *   &lt;li&gt;Renta familiar (EUR): &amp;gt;= 0 y no nula&lt;/li&gt;
+ *   &lt;li&gt;Distancia al campus (km): &amp;gt;= 0&lt;/li&gt;
+ *   &lt;li&gt;Grado de discapacidad (%): [0 ; 100]&lt;/li&gt;
+ *   &lt;li&gt;Número de hermanos: &amp;gt;= 0&lt;/li&gt;
+ * &lt;/ul&gt;
+ */
+public final class Estudiante {
+
+    public static final double NOTA_MINIMA = 0.0;
+    public static final double NOTA_MAXIMA = 10.0;
+    public static final int DISCAPACIDAD_MINIMA = 0;
+    public static final int DISCAPACIDAD_MAXIMA = 100;
+
+    private final double notaMedia;
+    private final BigDecimal rentaFamiliar;
+    private final double distanciaKm;
+    private final int gradoDiscapacidad;
+    private final int numHermanos;
+
+    /**
+     * Crea un estudiante validando todos sus datos.
+     *
+     * @param notaMedia         nota media en [0, 10]
+     * @param rentaFamiliar     renta familiar en euros, &amp;gt;= 0 (no nula)
+     * @param distanciaKm       distancia del domicilio al campus en km, &amp;gt;= 0
+     * @param gradoDiscapacidad grado de discapacidad en %, en [0, 100]
+     * @param numHermanos       número de hermanos, &amp;gt;= 0
+     * @throws NotaInvalidaException         si la nota está fuera de [0, 10] o es NaN/infinita
+     * @throws EstudianteInvalidoException   si la renta es nula
+     * @throws DatoNegativoException         si la renta, la distancia o los hermanos son negativos
+     *                                       (o la distancia es NaN/infinita)
+     * @throws DiscapacidadInvalidaException si la discapacidad está fuera de [0, 100]
+     */
+    public Estudiante(double notaMedia, BigDecimal rentaFamiliar, double distanciaKm,
+<span class="fc" id="L53">                      int gradoDiscapacidad, int numHermanos) {</span>
+<span class="fc" id="L54">        validarNota(notaMedia);</span>
+<span class="fc" id="L55">        validarRenta(rentaFamiliar);</span>
+<span class="fc" id="L56">        validarDistancia(distanciaKm);</span>
+<span class="fc" id="L57">        validarDiscapacidad(gradoDiscapacidad);</span>
+<span class="fc" id="L58">        validarHermanos(numHermanos);</span>
+
+<span class="fc" id="L60">        this.notaMedia = notaMedia;</span>
+<span class="fc" id="L61">        this.rentaFamiliar = rentaFamiliar;</span>
+<span class="fc" id="L62">        this.distanciaKm = distanciaKm;</span>
+<span class="fc" id="L63">        this.gradoDiscapacidad = gradoDiscapacidad;</span>
+<span class="fc" id="L64">        this.numHermanos = numHermanos;</span>
+<span class="fc" id="L65">    }</span>
+
+    /**
+     * Constructor de conveniencia que recibe la renta como {@code double}.
+     * Se convierte a {@link BigDecimal} con {@link BigDecimal#valueOf(double)}.
+     */
+    public Estudiante(double notaMedia, double rentaFamiliar, double distanciaKm,
+                      int gradoDiscapacidad, int numHermanos) {
+<span class="fc" id="L73">        this(notaMedia, aBigDecimal(rentaFamiliar), distanciaKm, gradoDiscapacidad, numHermanos);</span>
+<span class="fc" id="L74">    }</span>
+
+    private static BigDecimal aBigDecimal(double renta) {
+<span class="fc bfc" id="L77" title="All 2 branches covered.">        if (!Double.isFinite(renta)) {</span>
+<span class="fc" id="L78">            throw new DatoNegativoException(&quot;rentaFamiliar&quot;, renta);</span>
+        }
+<span class="fc" id="L80">        return BigDecimal.valueOf(renta);</span>
+    }
+
+    private static void validarNota(double nota) {
+        // Se escribe en negativo para que NaN también se considere inválido.
+<span class="fc bfc" id="L85" title="All 4 branches covered.">        if (!(nota &gt;= NOTA_MINIMA &amp;&amp; nota &lt;= NOTA_MAXIMA)) {</span>
+<span class="fc" id="L86">            throw new NotaInvalidaException(nota);</span>
+        }
+<span class="fc" id="L88">    }</span>
+
+    private static void validarRenta(BigDecimal renta) {
+<span class="fc bfc" id="L91" title="All 2 branches covered.">        if (renta == null) {</span>
+<span class="fc" id="L92">            throw new EstudianteInvalidoException(&quot;La renta familiar no puede ser nula&quot;);</span>
+        }
+<span class="fc bfc" id="L94" title="All 2 branches covered.">        if (renta.signum() &lt; 0) {</span>
+<span class="fc" id="L95">            throw new DatoNegativoException(&quot;rentaFamiliar&quot;, renta);</span>
+        }
+<span class="fc" id="L97">    }</span>
+
+    private static void validarDistancia(double distancia) {
+<span class="fc bfc" id="L100" title="All 4 branches covered.">        if (!(distancia &gt;= 0) || Double.isInfinite(distancia)) {</span>
+<span class="fc" id="L101">            throw new DatoNegativoException(&quot;distanciaKm&quot;, distancia);</span>
+        }
+<span class="fc" id="L103">    }</span>
+
+    private static void validarDiscapacidad(int grado) {
+<span class="fc bfc" id="L106" title="All 4 branches covered.">        if (grado &lt; DISCAPACIDAD_MINIMA || grado &gt; DISCAPACIDAD_MAXIMA) {</span>
+<span class="fc" id="L107">            throw new DiscapacidadInvalidaException(grado);</span>
+        }
+<span class="fc" id="L109">    }</span>
+
+    private static void validarHermanos(int hermanos) {
+<span class="fc bfc" id="L112" title="All 2 branches covered.">        if (hermanos &lt; 0) {</span>
+<span class="fc" id="L113">            throw new DatoNegativoException(&quot;numHermanos&quot;, hermanos);</span>
+        }
+<span class="fc" id="L115">    }</span>
+
+    public double getNotaMedia() {
+<span class="fc" id="L118">        return notaMedia;</span>
+    }
+
+    public BigDecimal getRentaFamiliar() {
+<span class="fc" id="L122">        return rentaFamiliar;</span>
+    }
+
+    public double getDistanciaKm() {
+<span class="fc" id="L126">        return distanciaKm;</span>
+    }
+
+    public int getGradoDiscapacidad() {
+<span class="fc" id="L130">        return gradoDiscapacidad;</span>
+    }
+
+    public int getNumHermanos() {
+<span class="fc" id="L134">        return numHermanos;</span>
+    }
+
+    @Override
+    public boolean equals(Object o) {
+<span class="fc bfc" id="L139" title="All 2 branches covered.">        if (this == o) {</span>
+<span class="fc" id="L140">            return true;</span>
+        }
+<span class="fc bfc" id="L142" title="All 2 branches covered.">        if (!(o instanceof Estudiante)) {</span>
+<span class="fc" id="L143">            return false;</span>
+        }
+<span class="fc" id="L145">        Estudiante otro = (Estudiante) o;</span>
+<span class="fc bfc" id="L146" title="All 2 branches covered.">        return Double.compare(notaMedia, otro.notaMedia) == 0</span>
+<span class="fc bfc" id="L147" title="All 2 branches covered.">                &amp;&amp; rentaFamiliar.compareTo(otro.rentaFamiliar) == 0</span>
+<span class="fc bfc" id="L148" title="All 6 branches covered.">                &amp;&amp; Double.compare(distanciaKm, otro.distanciaKm) == 0</span>
+                &amp;&amp; gradoDiscapacidad == otro.gradoDiscapacidad
+                &amp;&amp; numHermanos == otro.numHermanos;
+    }
+
+    @Override
+    public int hashCode() {
+<span class="fc" id="L155">        return Objects.hash(notaMedia, rentaFamiliar.stripTrailingZeros(), distanciaKm,</span>
+<span class="fc" id="L156">                gradoDiscapacidad, numHermanos);</span>
+    }
+
+    @Override
+    public String toString() {
+<span class="fc" id="L161">        return &quot;Estudiante{notaMedia=&quot; + notaMedia</span>
+                + &quot;, rentaFamiliar=&quot; + rentaFamiliar
+                + &quot;, distanciaKm=&quot; + distanciaKm
+                + &quot;, gradoDiscapacidad=&quot; + gradoDiscapacidad
+                + &quot;, numHermanos=&quot; + numHermanos + &quot;}&quot;;
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
